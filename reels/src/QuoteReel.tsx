@@ -1,7 +1,10 @@
 import { z } from "zod";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   AbsoluteFill,
   Audio,
+  continueRender,
+  delayRender,
   Img,
   interpolate,
   spring,
@@ -196,6 +199,29 @@ export const QuoteReel: React.FC<z.infer<typeof verseSchema>> = ({
   });
   const stillImage = STILL_IMAGE[theme];
 
+  // Ajustement automatique : les versets longs (≈ 1 sur 6) faisaient déborder
+  // la carte hors de l'écran (haut et bas coupés). On mesure sa hauteur réelle
+  // une fois les polices chargées, puis on la réduit juste assez pour tenir
+  // dans la zone utile (1920 − 2 × 80 px de marge). offsetHeight ignore le
+  // transform, donc la mesure reste la hauteur naturelle.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(1);
+  const [fitHandle] = useState(() => delayRender("Ajustement de la carte du verset"));
+  useLayoutEffect(() => {
+    const HAUTEUR_UTILE = 1920 - 160;
+    void cardRef.current?.offsetHeight; // force la mise en page → lance le chargement des polices
+    Promise.all([
+      document.fonts.load("80px QuranAmiri"),
+      document.fonts.load("italic 39px Poppins"),
+    ])
+      .then(() => document.fonts.ready)
+      .then(() => {
+        const h = cardRef.current?.offsetHeight ?? 0;
+        setFit(h > HAUTEUR_UTILE ? HAUTEUR_UTILE / h : 1);
+        continueRender(fitHandle);
+      });
+  }, [verse_ar, translation, fitHandle]);
+
   // Fondu au noir sur la dernière seconde
   const outro = interpolate(
     frame,
@@ -270,7 +296,10 @@ export const QuoteReel: React.FC<z.infer<typeof verseSchema>> = ({
         }}
       >
        <div
+        ref={cardRef}
         style={{
+          transform: `scale(${fit})`,
+          transformOrigin: "center center",
           width: "100%",
           maxWidth: 920,
           padding: "70px 60px",
@@ -318,7 +347,8 @@ export const QuoteReel: React.FC<z.infer<typeof verseSchema>> = ({
           dir="rtl"
           style={{
             ...appear(6),
-            fontFamily: "QuranKFGQPC, serif",
+            // Amiri Quran (et non KFGQPC) : voir la note dans Root.tsx (U+06DF)
+            fontFamily: "QuranAmiri, serif",
             fontSize: 80,
             lineHeight: 2.15,
             color: c.arabic,

@@ -12,6 +12,15 @@ const fontCss = `
   src: url('${staticFile("fonts/UthmanicHafs.woff2")}') format('woff2');
   font-weight: normal;
 }
+/* Amiri Quran pour le TEXTE du verset : le texte d'alquran.cloud (Tanzil, Unicode
+   standard) contient U+06DF (petit zéro arrondi), que KFGQPC affiche avec un
+   cercle en pointillés parasite (101 versets sur 248). Amiri Quran le rend
+   correctement, sans toucher au texte. */
+@font-face {
+  font-family: 'QuranAmiri';
+  src: url('${staticFile("fonts/AmiriQuran.ttf")}') format('truetype');
+  font-weight: normal;
+}
 @font-face {
   font-family: 'Poppins';
   src: url('${staticFile("fonts/Poppins-Bold.ttf")}') format('truetype');
