@@ -144,6 +144,29 @@ const PALETTES = {
 // Thèmes à fond clair : texte foncé, ombres légères (pas d'ombre noire)
 const LIGHT_THEME: Record<string, boolean> = { jugement: true };
 
+// Accroche de la 1re seconde : titre du thème, visible dès la première image.
+// Repris des accroches de légende (build_reel_caption.py, HOOK) : un simple
+// intitulé de thème, jamais une question qui orienterait le sens du verset.
+const THEME_TITRE: Record<string, string> = {
+  coran: "Médite la Parole d'Allah",
+  tawhid: "L'unicité d'Allah",
+  patience: "La patience",
+  jugement: "Le Jour du Jugement",
+  temps: "Le temps qui passe",
+  paradis: "Le Paradis",
+  enfer: "L'Enfer",
+  rahma: "La miséricorde d'Allah",
+  tawba: "Le repentir",
+  shukr: "La gratitude",
+  tawakkul: "La confiance en Allah",
+  birr: "La bonté envers les parents",
+  tafakkur: "Méditer sur la création",
+  mort: "Le rappel de la mort",
+  taqwa: "La crainte pieuse",
+  faraj: "Après la difficulté, la délivrance",
+  rappel: "Le rappel d'Allah",
+};
+
 // Thèmes dont le fond est une image fixe (zoom lent continu), pas une vidéo.
 const STILL_IMAGE: Record<string, string> = {
   temps: "Sablier.png",
@@ -194,6 +217,14 @@ export const QuoteReel: React.FC<z.infer<typeof verseSchema>> = ({
       opacity: interpolate(s, [0, 1], [0, 1]),
       transform: `translateY(${interpolate(s, [0, 1], [30, 0])}px)`,
     };
+  };
+
+  // Éléments présents dès la 1re image (accroche) : opacité pleine, simple
+  // glissement de mise en place — rien n'est invisible au moment où l'on
+  // tombe sur le reel en faisant défiler.
+  const present = (delay: number) => {
+    const s = spring({ frame: frame - delay, fps, config: { damping: 200 } });
+    return { transform: `translateY(${interpolate(s, [0, 1], [14, 0])}px)` };
   };
 
   // Thèmes à image fixe (temps, tawhid) : zoom lent continu calé sur toute la
@@ -343,11 +374,37 @@ export const QuoteReel: React.FC<z.infer<typeof verseSchema>> = ({
           alignItems: "center",
         }}
        >
+        {/* Accroche : thème du verset, lisible dès la 1re image */}
+        <div style={{ ...present(0), textAlign: "center", marginBottom: 46 }}>
+          <div
+            style={{
+              fontSize: 24,
+              letterSpacing: 4,
+              textTransform: "uppercase",
+              color: c.sub,
+              marginBottom: 14,
+            }}
+          >
+            Verset du jour
+          </div>
+          <div
+            style={{
+              fontSize: 56,
+              fontWeight: 700,
+              lineHeight: 1.2,
+              color: c.trans,
+              textShadow: shTitle,
+            }}
+          >
+            {THEME_TITRE[theme]}
+          </div>
+        </div>
+
         {/* Nom de la sourate */}
         <div
           dir="rtl"
           style={{
-            ...appear(0),
+            ...present(0),
             fontFamily: "QuranKFGQPC, serif",
             fontSize: 44,
             color: c.accent,
@@ -362,7 +419,7 @@ export const QuoteReel: React.FC<z.infer<typeof verseSchema>> = ({
         <div
           dir="rtl"
           style={{
-            ...appear(6),
+            ...present(2),
             // Amiri Quran (et non KFGQPC) : voir la note dans Root.tsx (U+06DF)
             fontFamily: "QuranAmiri, serif",
             fontSize: 80,
@@ -381,10 +438,10 @@ export const QuoteReel: React.FC<z.infer<typeof verseSchema>> = ({
         </div>
 
         {/* Séparateur */}
-        <div style={{ ...appear(14), width: 120, height: 3, background: c.accent, marginBottom: 50 }} />
+        <div style={{ ...appear(6), width: 120, height: 3, background: c.accent, marginBottom: 50 }} />
 
         {/* Traduction du sens (libellée explicitement) */}
-        <div style={{ ...appear(18), textAlign: "center", maxWidth: 880 }}>
+        <div style={{ ...appear(9), textAlign: "center", maxWidth: 880 }}>
           <div
             style={{
               fontSize: 22,
@@ -411,7 +468,7 @@ export const QuoteReel: React.FC<z.infer<typeof verseSchema>> = ({
         </div>
 
         {/* Référence + source de la traduction */}
-        <div style={{ ...appear(26), textAlign: "center", marginTop: 70 }}>
+        <div style={{ ...appear(14), textAlign: "center", marginTop: 70 }}>
           <div style={{ fontSize: 30, color: c.accent }}>{ref}</div>
           <div style={{ fontSize: 20, color: c.sub, marginTop: 10 }}>
             Récitation : Mishary al-ʿAfāsī · Traduction du sens : Hamidullah
