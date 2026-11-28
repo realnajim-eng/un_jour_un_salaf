@@ -16,6 +16,15 @@ Principes :
 """
 import random
 
+# Appel au partage (dernière ligne avant les hashtags). Les envois en message
+# privé pèsent fortement dans la portée auprès des non-abonnés. Formulations
+# sobres, sans promesse de récompense religieuse ; tirées au hasard pour varier.
+CTA = [
+    "🤍 Envoie ce rappel à quelqu'un qui en a besoin.",
+    "📩 Partage-le à un frère ou une sœur.",
+    "🔁 Partage ce rappel en story ou en message.",
+]
+
 # ── Pools de hashtags (français uniquement) ──────────────────────────────────
 # Limite Instagram : 5 hashtags par publication (depuis décembre 2025).
 MAX_TAGS = 5
@@ -123,7 +132,7 @@ def build_caption(q):
     body = f"« {quote} »\n\n— {name} {honor}"
     if source:
         body += f"\n📖 {source}"
-    return f"{body}\n\n{tags}"
+    return f"{body}\n\n{random.choice(CTA)}\n\n{tags}"
 
 
 if __name__ == "__main__":

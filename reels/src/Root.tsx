@@ -1,6 +1,6 @@
 import { Composition, staticFile } from "remotion";
 import { getAudioDurationInSeconds } from "@remotion/media-utils";
-import { QuoteReel, verseSchema } from "./QuoteReel";
+import { QUEUE_SECONDES, QuoteReel, verseSchema } from "./QuoteReel";
 import verses from "../public/verses.json";
 
 const FPS = 30;
@@ -65,11 +65,11 @@ export const RemotionRoot: React.FC = () => {
         ref: sample.ref,
         audio: sample.audio,
       }}
-      // Durée = longueur de la récitation + 2,5 s (respiration + fondu sortant).
+      // Durée = longueur de la récitation + QUEUE_SECONDES (appel au partage + fondu sortant).
       // Tous les thèmes utilisent désormais un fond image fixe (zoom lent continu).
       calculateMetadata={async ({ props }) => {
         const dur = await getAudioDurationInSeconds(staticFile(props.audio));
-        const durationInFrames = Math.ceil((dur + 2.5) * FPS);
+        const durationInFrames = Math.ceil((dur + QUEUE_SECONDES) * FPS);
         return { durationInFrames };
       }}
     />

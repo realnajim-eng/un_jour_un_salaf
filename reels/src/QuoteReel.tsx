@@ -14,6 +14,11 @@ import {
 } from "remotion";
 import { Background } from "./Background";
 
+// Temps ajouté après la fin de la récitation : l'appel au partage s'affiche
+// pendant cette queue, puis fondu au noir sur la dernière seconde.
+// (Root.tsx calcule la durée totale = récitation + QUEUE_SECONDES.)
+export const QUEUE_SECONDES = 3.5;
+
 export const verseSchema = z.object({
   theme: z.enum([
     "paradis", "enfer", "temps", "tawhid", "jugement", "coran", "patience",
@@ -222,6 +227,16 @@ export const QuoteReel: React.FC<z.infer<typeof verseSchema>> = ({
       });
   }, [verse_ar, translation, fitHandle]);
 
+  // Appel au partage : apparaît juste après la fin de la récitation, la carte
+  // du verset s'estompe alors (sans disparaître) derrière le message.
+  const finRecitation = durationInFrames - Math.round(QUEUE_SECONDES * fps);
+  const cta = spring({
+    frame: frame - finRecitation - Math.round(0.2 * fps),
+    fps,
+    config: { damping: 200 },
+  });
+  const carteOpacite = interpolate(cta, [0, 1], [1, 0.08]);
+
   // Fondu au noir sur la dernière seconde
   const outro = interpolate(
     frame,
@@ -298,6 +313,7 @@ export const QuoteReel: React.FC<z.infer<typeof verseSchema>> = ({
        <div
         ref={cardRef}
         style={{
+          opacity: carteOpacite,
           transform: `scale(${fit})`,
           transformOrigin: "center center",
           width: "100%",
@@ -402,6 +418,42 @@ export const QuoteReel: React.FC<z.infer<typeof verseSchema>> = ({
           </div>
         </div>
        </div>
+      </AbsoluteFill>
+
+      {/* Appel au partage (fin de reel) : avion en papier + message sobre */}
+      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", pointerEvents: "none" }}>
+        <div
+          style={{
+            opacity: cta,
+            transform: `translateY(${interpolate(cta, [0, 1], [40, 0])}px)`,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            padding: "56px 70px",
+            maxWidth: 860,
+            borderRadius: 44,
+            background: "rgba(8,10,16,0.88)",
+            border: `1px solid ${c.accent}66`,
+            fontFamily: "Poppins, sans-serif",
+            fontWeight: 700,
+            textAlign: "center",
+          }}
+        >
+          <svg width="120" height="120" viewBox="0 0 24 24" fill="none"
+               stroke={c.accent} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
+            <path d="M22 3 9.2 10.1" />
+            <path d="M22 3 15 21l-5.8-10.9L2 7.3Z" />
+          </svg>
+          <div style={{ fontSize: 58, lineHeight: 1.3, color: "#fff", marginTop: 36 }}>
+            Envoie ce rappel
+          </div>
+          <div style={{ fontSize: 44, lineHeight: 1.35, color: "rgba(255,255,255,0.85)", marginTop: 12 }}>
+            à quelqu'un qui en a besoin
+          </div>
+          <div style={{ fontSize: 30, color: c.accent, marginTop: 40, letterSpacing: 1 }}>
+            Un Jour Un Salaf
+          </div>
+        </div>
       </AbsoluteFill>
     </AbsoluteFill>
   );

@@ -18,6 +18,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # Limite Instagram : 5 hashtags par publication (depuis décembre 2025).
 MAX_TAGS = 5
 
+# Appel au partage (dernière ligne avant les hashtags). Les envois en message
+# privé pèsent fortement dans la portée auprès des non-abonnés. Formulations
+# sobres, sans promesse de récompense religieuse ; tirées au hasard pour varier.
+CTA = [
+    "🤍 Envoie ce rappel à quelqu'un qui en a besoin.",
+    "📩 Partage-le à un frère ou une sœur.",
+    "🔁 Partage ce rappel en story ou en message.",
+]
+
 # Identité du compte : toujours présents.
 CORE = ["#UnJourUnSalaf", "#coran"]
 
@@ -91,7 +100,7 @@ def build_caption(v):
         f"— {v['ref']}\n"
         f"🎙️ Récitation : Mishary al-ʿAfāsī · Traduction du sens : Hamidullah"
     )
-    return f"{body}\n\n{' '.join(_hashtags(theme))}"
+    return f"{body}\n\n{random.choice(CTA)}\n\n{' '.join(_hashtags(theme))}"
 
 
 if __name__ == "__main__":
