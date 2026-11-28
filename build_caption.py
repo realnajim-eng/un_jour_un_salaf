@@ -9,22 +9,26 @@ Principes :
 
 1. **Source épurée** : on ne garde que l'ouvrage (le site et le chapitre sont
    retirés) pour une mention propre et sobre.
-2. **Hashtags francophones uniquement et variés** : ~15-18 tags français
-   choisis dans des pools, donc jamais strictement identiques d'un jour à
-   l'autre — Instagram pénalise la répétition exacte des mêmes hashtags.
+2. **5 hashtags au maximum** : limite imposée par Instagram depuis décembre
+   2025 (posts et reels). Priorité aux tags précis (compte + thème de la
+   parole), complétés au hasard par un tag francophone large pour varier
+   d'un jour à l'autre.
 """
 import random
 
 # ── Pools de hashtags (français uniquement) ──────────────────────────────────
+# Limite Instagram : 5 hashtags par publication (depuis décembre 2025).
+MAX_TAGS = 5
+
 # Identité du compte : toujours présents (cohérence de marque + tag propre).
-CORE = ["#UnJourUnSalaf", "#salaf", "#salafiyyah", "#sunnah"]
+CORE = ["#UnJourUnSalaf", "#salaf"]
 
 # Découverte francophone (cœur de l'audience).
 FR = [
     "#islamfr", "#rappelislamique", "#rappel", "#musulman", "#musulmane",
     "#islamfrance", "#religionislam", "#foimusulmane", "#musulmansdefrance",
     "#savoirislamique", "#piqurederappel", "#tawhid", "#minhajsalaf",
-    "#parolesdesages", "#coranfr",
+    "#parolesdesages", "#coranfr", "#sunnah", "#salafiyyah",
 ]
 
 # Hashtags spécifiques au thème de la parole (français uniquement).
@@ -57,6 +61,25 @@ THEME = {
     "langue":     ["#langue", "#silence"],
     "dua":        ["#invocation"],
     "afw":        ["#pardon"],
+    "muraqaba":   ["#consciencedallah"],
+    "mahabba":    ["#amour"],
+    "shajaa":     ["#courage"],
+    "sidq":       ["#veracite"],
+    "jud":        ["#generosite"],
+    "sirr":       ["#discretion"],
+    "hasad":      ["#jalousie"],
+    "qanaa":      ["#contentement"],
+    "birr":       ["#bonte"],
+    "silat-rahim": ["#liensdeparente"],
+    "ujb":        ["#vanite"],
+    "zulm":       ["#injustice"],
+    "amana":      ["#loyaute"],
+    "muruaa":     ["#noblesse"],
+    "wasatiyya":  ["#justemilieu"],
+    "hilm":       ["#indulgence"],
+    "ihsan":      ["#bienfaisance"],
+    "islah":      ["#reconciliation"],
+    "iffa":       ["#pudeur"],
 }
 
 
@@ -81,17 +104,12 @@ def clean_source(source):
 
 
 def _hashtags(theme):
-    tags = list(CORE)
-    tags += random.sample(FR, 6)
-    tags += THEME.get(theme, [])
-    # Dédoublonner en conservant l'ordre, puis plafonner.
-    seen, out = set(), []
-    for t in tags:
-        key = t.lower()
-        if key not in seen:
-            seen.add(key)
-            out.append(t)
-    return out[:20]
+    # Précis d'abord (compte + thème), puis complété au hasard jusqu'à 5.
+    tags = list(CORE) + THEME.get(theme, [])
+    pris = {t.lower() for t in tags}
+    reste = [t for t in FR if t.lower() not in pris]
+    tags += random.sample(reste, max(0, MAX_TAGS - len(tags)))
+    return tags[:MAX_TAGS]
 
 
 def build_caption(q):

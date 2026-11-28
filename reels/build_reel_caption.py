@@ -6,8 +6,8 @@ Construite à partir du verset (current_verse.json). On ne saisit jamais le text
 coranique de mémoire : il provient des données authentifiées de verses.json.
 
 Format : traduction du sens + référence + crédits (récitation / traduction) +
-hashtags francophones variés et spécifiques au thème (Instagram pénalise la
-répétition exacte des mêmes hashtags).
+5 hashtags au maximum (limite Instagram depuis décembre 2025) : compte + coran +
+2 tags du thème + 1 tag francophone tiré au hasard pour varier.
 """
 import json
 import os
@@ -15,12 +15,15 @@ import random
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+# Limite Instagram : 5 hashtags par publication (depuis décembre 2025).
+MAX_TAGS = 5
+
 # Identité du compte : toujours présents.
-CORE = ["#coran", "#quran", "#islamfr", "#rappelislamique"]
+CORE = ["#UnJourUnSalaf", "#coran"]
 
 # Découverte francophone (cœur de l'audience).
 FR = [
-    "#islam", "#rappel", "#musulman", "#musulmane", "#islamfrance",
+    "#islam", "#islamfr", "#rappelislamique", "#quran", "#rappel", "#musulman", "#musulmane", "#islamfrance",
     "#religionislam", "#foimusulmane", "#musulmansdefrance", "#coranfr",
     "#versetducoran", "#paroledallah", "#mediterlecoran", "#spiritualite",
     "#recitationcoran", "#tajwid",
@@ -70,13 +73,12 @@ HOOK = {
 
 
 def _hashtags(theme):
-    tags = list(CORE) + random.sample(FR, 7) + THEME_TAGS.get(theme, [])
-    seen, out = set(), []
-    for t in tags:
-        if t.lower() not in seen:
-            seen.add(t.lower())
-            out.append(t)
-    return out[:20]
+    # Précis d'abord (compte + coran + 2 tags du thème), puis complété au hasard.
+    tags = list(CORE) + THEME_TAGS.get(theme, [])[:2]
+    pris = {t.lower() for t in tags}
+    reste = [t for t in FR if t.lower() not in pris]
+    tags += random.sample(reste, max(0, MAX_TAGS - len(tags)))
+    return tags[:MAX_TAGS]
 
 
 def build_caption(v):
