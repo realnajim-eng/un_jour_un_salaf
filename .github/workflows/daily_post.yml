@@ -85,14 +85,71 @@ jobs:
         if: steps.guard.outputs.skip != 'true'
         run: python fetch_caption.py
 
-      - name: Generate image & post to Instagram
+      # ── Reel Salaf (remplace l'image) ────────────────────────────────────────
+      # Toutes les étapes du reel sont en continue-on-error : si l'une échoue
+      # (clé ElevenLabs absente, npm, rendu, Instagram…), on publie l'IMAGE à
+      # la place (étape de repli plus bas) — la journée n'est jamais perdue.
+      - name: Set up Node (reel Salaf)
         if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: reels/package-lock.json
+
+      - name: Install Node dependencies
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        working-directory: reels
+        run: npm ci
+
+      - name: Install ffmpeg + Remotion system libraries (Chrome headless)
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg \
+            libnss3 libdbus-1-3 libatk1.0-0 libgbm1 libasound2t64 \
+            libxcomposite1 libxdamage1 libxrandr2 libxkbcommon0 \
+            libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2
+
+      - name: Reel Salaf — voix, rendu, publication
+        id: reel
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        working-directory: reels
+        env:
+          ELEVENLABS_KEY: ${{ secrets.ELEVENLABS_KEY }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          set -e
+          if [ -z "$ELEVENLABS_KEY" ]; then
+            echo "::warning::Secret ELEVENLABS_KEY absent — repli sur l'image."
+            exit 1
+          fi
+          python build_salaf_reel.py
+          npx remotion render Salaf out/salaf_reel.mp4 --props=salaf_props.json --jpeg-quality=95
+          cd .. && python post_salaf_reel.py
+
+      - name: Image (repli si le reel n'est pas parti)
+        if: steps.guard.outputs.skip != 'true' && steps.reel.outcome != 'success'
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_PAT: ${{ secrets.GH_PAT }}   # optionnel : PAT pour persister le token Instagram renouvelé
-        run: python post_salaf.py
+        run: |
+          # Le reel a pu être publié puis une étape planter ensuite : pas de double post.
+          if [ -f salaf_publie.ok ]; then
+            echo "Reel déjà publié ($(cat salaf_publie.ok)) — pas d'image."
+            exit 0
+          fi
+          echo "::warning::Le reel Salaf n'est pas parti — publication de l'image à la place."
+          python post_salaf.py
 
       - name: Commit tracker update
         if: steps.guard.outputs.skip != 'true'

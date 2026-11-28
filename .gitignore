@@ -10,3 +10,6 @@ __pycache__/
 
 # Réglages Claude Code personnels (permissions locales)
 .claude/settings.local.json
+
+# Marqueur écrit par post_salaf_reel.py quand le reel est publié (empêche l'image de repli)
+salaf_publie.ok

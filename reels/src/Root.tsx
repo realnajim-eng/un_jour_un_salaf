@@ -1,6 +1,7 @@
-import { Composition, staticFile } from "remotion";
+import { Composition, Still, staticFile } from "remotion";
 import { getAudioDurationInSeconds } from "@remotion/media-utils";
 import { QUEUE_SECONDES, QuoteReel, verseSchema } from "./QuoteReel";
+import { SalafCouverture, SalafReel, dureeSalaf, salafSchema } from "./SalafReel";
 import verses from "../public/verses.json";
 
 const FPS = 30;
@@ -26,6 +27,14 @@ const fontCss = `
   src: url('${staticFile("fonts/Poppins-Bold.ttf")}') format('truetype');
   font-weight: 700;
 }
+@font-face {
+  font-family: 'SalafSerif';
+  src: url('${staticFile("fonts/DejaVuSerif-BoldItalic.ttf")}') format('truetype');
+}
+@font-face {
+  font-family: 'SalafAmiri';
+  src: url('${staticFile("fonts/Amiri-Regular.ttf")}') format('truetype');
+}
 `;
 
 if (typeof document !== "undefined") {
@@ -48,8 +57,25 @@ type Verse = {
 
 const sample = verses[0] as Verse;
 
+// Exemple pour le studio Remotion (le vrai contenu vient de salaf_props.json)
+const salafDefaut = {
+  name: "Ali ibn Abi Talib",
+  generation: "sahabi",
+  honorific: "",
+  quote: "Si tu as le pouvoir sur ton ennemi, fais du pardon envers lui la reconnaissance de ce pouvoir.",
+  book: "Al-Mujtana d'Ibn Durayd (p. 20)",
+  voice: "salaf/tts/voix.mp3",
+  ambience: "salaf/vent.mp3",
+  quoteStart: 3,
+  quoteEnd: 9,
+  wordTimes: [] as number[][],
+  nameTimes: [] as number[],
+  honorificTimes: [] as number[],
+};
+
 export const RemotionRoot: React.FC = () => {
   return (
+    <>
     <Composition
       id="Verse"
       component={QuoteReel}
@@ -73,5 +99,29 @@ export const RemotionRoot: React.FC = () => {
         return { durationInFrames };
       }}
     />
+    {/* Reel « parole du Salaf » : image du post animée + voix (props : salaf_props.json) */}
+    <Composition
+      id="Salaf"
+      component={SalafReel}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      schema={salafSchema}
+      defaultProps={salafDefaut}
+      // Durée = ouverture + lecture + fin (reflet, rafale, signature, mur de sable).
+      calculateMetadata={({ props }) => ({
+        durationInFrames: dureeSalaf(props.quoteEnd, FPS),
+      })}
+    />
+    {/* Couverture du reel Salaf : image fixe, toute la parole formée */}
+    <Still
+      id="SalafCouverture"
+      component={SalafCouverture}
+      width={1080}
+      height={1920}
+      schema={salafSchema}
+      defaultProps={salafDefaut}
+    />
+    </>
   );
 };

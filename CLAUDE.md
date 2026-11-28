@@ -6,15 +6,26 @@ GitHub Actions. Langue de travail : **français**.
 
 ## Deux pipelines
 
-### 1. Posts Salaf (racine du dépôt) — Python + Pillow
-Citation authentifiée (dorar.net) → image → publication Instagram.
+### 1. Posts Salaf (racine du dépôt) — REEL depuis le 2026-11-29, image en repli
+Citation authentifiée (dorar.net) → reel (voix Mustafa d'ElevenLabs, mots qui
+naissent du sable, `reels/src/SalafReel.tsx`) → publication Instagram.
+Si une étape du reel échoue (secret `ELEVENLABS_KEY` absent, npm, rendu,
+Instagram), `daily_post.yml` publie l'IMAGE à la place (`post_salaf.py`).
+`post_salaf_reel.py` écrit `salaf_publie.ok` dès la publication confirmée :
+l'image de repli ne part jamais en double. Essai à blanc :
+`python3 post_salaf_reel.py --dry-run`. Aperçu local d'une parole :
+`cd reels && python3 build_salaf_reel.py <n°>` puis
+`node_modules/.bin/remotion render Salaf out/salaf.mp4 --props=salaf_props.json --jpeg-quality=95`
+(consomme des crédits ElevenLabs, ~150-400 caractères par parole).
 
 | Fichier | Rôle |
 |---|---|
 | `fetch_caption.py` | Choisit la citation du jour dans `quotes_salaf.json`, évite les répétitions via `tracker.json`, écrit `daily_quote.json` |
 | `build_caption.py` | Construit la légende (texte + hashtags + handle) |
 | `generate_image.py` | Compose l'image (fond `images/` + texte arabe + logo) → `output.jpg` |
-| `post_salaf.py` | Renouvelle le token IG, héberge l'image en GitHub Release, crée le container média, publie |
+| `post_salaf.py` | Repli : renouvelle le token IG, héberge l'image en GitHub Release, crée le container média, publie |
+| `post_salaf_reel.py` | Publie le reel Salaf (release `daily-salaf-reels`), écrit `salaf_publie.ok` |
+| `reels/build_salaf_reel.py` | Voix ElevenLabs + minutage mot à mot → `reels/salaf_props.json` |
 | `quotes_salaf.json` | Base de paroles (source : dorar.net / shamela.ws) |
 | `tracker.json` | `used_quotes` déjà publiées |
 
@@ -50,7 +61,7 @@ npx remotion studio                    # aperçu interactif
 
 ## Automatisation — ACTIVE depuis 2026-07-05
 Deux publications indépendantes **chaque jour** (pas d'alternance) :
-- `daily_post.yml` : parole de Salaf à **17h17 Paris** (cron cible `17 15 * * *` UTC).
+- `daily_post.yml` : parole de Salaf à **17h17 Paris** (cron cible `17 15 * * *` UTC), en reel (image en repli).
 - `daily_reel.yml` : reel verset à **19h19 Paris** (cron cible `19 17 * * *` UTC).
 
 Horaires volontairement décalés hors pile-heure (`:17`/`:19` plutôt que `:00`)
@@ -77,7 +88,8 @@ remplacé et **entièrement désactivé** depuis le 2026-07-08 (`gh workflow dis
 état `disabled_manually`) : il ne peut plus se déclencher, ni par schedule ni
 manuellement. Pour le réactiver un jour : `gh workflow enable daily_alternate.yml`
 (mais ne jamais réactiver son schedule → double post). Secrets requis : `INSTAGRAM_ACCESS_TOKEN`,
-`INSTAGRAM_USER_ID`, `INSTAGRAM_CLIENT_SECRET` (+ `GH_PAT` optionnel).
+`INSTAGRAM_USER_ID`, `INSTAGRAM_CLIENT_SECRET` (+ `GH_PAT` optionnel,
+`ELEVENLABS_KEY` pour la voix du reel Salaf — ajouté le 2026-11-29).
 
 ### Fiabilisation — horloge externe au planificateur GitHub (depuis 2026-07-08)
 Le planificateur `schedule` de GitHub est best-effort et peut sauter TOUS les
@@ -194,6 +206,10 @@ liens des runs en échec du jour.
   répétitions, mais n'est plus une condition requise pour que la publication
   continue.
 - **Aucun secret dans le code** : tout passe par les secrets GitHub.
+- **Aperçu avant tout changement visible (depuis 2026-11-28)** : rendu, légendes,
+  nouveau format → aperçu local (`reels/out/`) et accord de Najim AVANT de pousser.
+  La gestion autonome ci-dessus ne vaut que pour la maintenance qui débloque la
+  publication quotidienne.
 
 ## Environnement
 - macOS · Python 3 (`pip install -r requirements.txt`) · Node/npm pour `reels/`.

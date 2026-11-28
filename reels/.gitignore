@@ -6,3 +6,11 @@ public/video/
 # Fichiers éphémères régénérés à chaque exécution du workflow
 render_props.json
 current_verse.json
+# Reel Salaf (prototype) : fichiers régénérés par build_salaf_reel.py
+salaf_props.json
+public/salaf/tts/
+
+# Fond animé du reel Salaf : fichiers intermédiaires (recalculables)
+fond_anime/source_hd.png
+fond_anime/sujet_*.png
+fond_anime/apercu_*.jpg
