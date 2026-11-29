@@ -43,12 +43,12 @@ const MARGE = 92;
 // Taille du texte selon la longueur du verset (caractères, harakāt comprises)
 const tailles = (n: number) =>
   n <= 90
-    ? { verset: 94, trad: 56 }
+    ? { verset: 80, trad: 66 }
     : n <= 170
-    ? { verset: 82, trad: 50 }
+    ? { verset: 70, trad: 58 }
     : n <= 270
-    ? { verset: 66, trad: 43 }
-    : { verset: 54, trad: 36 };
+    ? { verset: 58, trad: 49 }
+    : { verset: 48, trad: 40 };
 
 // Rosace : étoile à huit branches (deux carrés croisés) autour d'un médaillon,
 // dessinée en SVG. Elle encadre le verset à la place des accolades ﴿ ﴾ :
