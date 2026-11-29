@@ -39,7 +39,7 @@ Référence sourate:verset → texte récupéré d'une source authentifiée → 
 | `reels/prune_verses.py` | Élague le réservoir de versets |
 | `reels/build_reel_caption.py` | Légende du reel |
 | `reels/post_reel.py` | Publie le reel sur Instagram |
-| `reels/src/` | Composition Remotion (`Verse`) |
+| `reels/src/` | Composition Remotion (`Verse`) — design dans `VerseReelV2.tsx` depuis le 2026-11-29 (texte dans la zone sûre d'Instagram, sans carte) ; palettes, titres et fonds restent dans `QuoteReel.tsx` (ancien design conservé) |
 | `reels/public/` | Fonds (`.jpg`/`.png`), `audio/`, `fonts/`, `verses.json` |
 | `reels/posted_reels.json` | Historique des reels publiés |
 
@@ -55,7 +55,7 @@ node_modules/.bin/remotion render Verse out/reel.mp4 --props=render_props.json
 npx remotion studio                    # aperçu interactif
 ```
 > Les **17 thèmes** utilisent désormais un **fond image fixe** présent dans
-> `reels/public/` (zoom lent continu via `STILL_IMAGE` dans `QuoteReel.tsx`),
+> `reels/public/` (zoom lent continu, table `STILL_IMAGE` dans `QuoteReel.tsx`),
 > `paradis` (`Paradis.jpg`) et `enfer` (`Enfer.jpg`) compris → tous rendables
 > dans le cloud automatique, plus aucune vidéo de fond locale requise.
 

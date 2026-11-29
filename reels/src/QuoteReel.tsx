@@ -33,7 +33,7 @@ export const verseSchema = z.object({
 });
 
 // Palettes sobres par thème (contenu sacré — rien de criard)
-const PALETTES = {
+export const PALETTES = {
   paradis: {
     bg: "linear-gradient(160deg, #0b2a22 0%, #14503f 55%, #0b2a22 100%)",
     arabic: "#f7eecb",
@@ -142,12 +142,12 @@ const PALETTES = {
 };
 
 // Thèmes à fond clair : texte foncé, ombres légères (pas d'ombre noire)
-const LIGHT_THEME: Record<string, boolean> = { jugement: true };
+export const LIGHT_THEME: Record<string, boolean> = { jugement: true };
 
 // Accroche de la 1re seconde : titre du thème, visible dès la première image.
 // Repris des accroches de légende (build_reel_caption.py, HOOK) : un simple
 // intitulé de thème, jamais une question qui orienterait le sens du verset.
-const THEME_TITRE: Record<string, string> = {
+export const THEME_TITRE: Record<string, string> = {
   coran: "Médite la Parole d'Allah",
   tawhid: "L'unicité d'Allah",
   patience: "La patience",
@@ -168,7 +168,7 @@ const THEME_TITRE: Record<string, string> = {
 };
 
 // Thèmes dont le fond est une image fixe (zoom lent continu), pas une vidéo.
-const STILL_IMAGE: Record<string, string> = {
+export const STILL_IMAGE: Record<string, string> = {
   temps: "Sablier.png",
   tawhid: "Cosmos.png",
   jugement: "Balance.png",

@@ -1,6 +1,7 @@
 import { Composition, Still, staticFile } from "remotion";
 import { getAudioDurationInSeconds } from "@remotion/media-utils";
-import { QUEUE_SECONDES, QuoteReel, verseSchema } from "./QuoteReel";
+import { QUEUE_SECONDES, verseSchema } from "./QuoteReel";
+import { VerseReelV2 } from "./VerseReelV2";
 import { SalafCouverture, SalafReel, dureeSalaf, salafSchema } from "./SalafReel";
 import verses from "../public/verses.json";
 
@@ -78,7 +79,7 @@ export const RemotionRoot: React.FC = () => {
     <>
     <Composition
       id="Verse"
-      component={QuoteReel}
+      component={VerseReelV2}
       fps={FPS}
       width={1080}
       height={1920}
