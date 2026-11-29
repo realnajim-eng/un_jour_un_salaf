@@ -71,7 +71,7 @@ export const imageCouverture = (quoteEnd: number, fps: number) => Math.round((LE
 
 const W = 1080;
 const H = 1920;
-const ENCRE = "#1a0d02"; // contour des lettres (brun très sombre, moins dur que le noir)
+const ENCRE = "#150800"; // contour des lettres (brun très sombre, moins dur que le noir)
 const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 // ── Image source : 1254 px de côté, avec une bordure colorée « cuite » dedans.
@@ -110,7 +110,7 @@ const bosse = (s: number, debut: number, pic: number, fin: number) => {
 };
 
 // Contour net (16 directions) + ombre/halo.
-const outline = (r: number, extra = "0 6px 18px rgba(0,0,0,0.55)", couleur = ENCRE) => {
+const outline = (r: number, extra = "0 4px 22px rgba(0,0,0,0.6)", couleur = ENCRE) => {
   const parts: string[] = [];
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2;
@@ -125,7 +125,7 @@ const useFonts = () => {
   const [handle] = useState(() => delayRender("Chargement des polices"));
   useEffect(() => {
     Promise.all([
-      document.fonts.load('60px "SalafSerif"', "Aa«»"),
+      document.fonts.load('60px "SalafAmiri"', "Aa«»"),
       document.fonts.load('50px "SalafAmiri"', HONORIFIC_SAHABI + HONORIFIC_OTHER + "عَنْهَا"),
       document.fonts.load('700 30px "Poppins"', "Un_Jour"),
     ])
@@ -336,7 +336,7 @@ const poids = (w: string) => {
 };
 
 const tailleCitation = (quote: string) =>
-  quote.length > 250 ? 50 : quote.length > 180 ? 56 : quote.length > 110 ? 62 : 68;
+  quote.length > 250 ? 56 : quote.length > 180 ? 62 : quote.length > 110 ? 70 : 78;
 
 // Éclat 0→1→0 autour d'un intervalle [début, fin] (s), points toujours croissants.
 const eclatSur = (sec: number, t0: number, t1: number) => {
@@ -349,13 +349,14 @@ const eclatSur = (sec: number, t0: number, t1: number) => {
 const halo = (e: number) =>
   `0 0 ${14 * e}px rgba(255,248,220,${0.95 * e}), 0 0 ${36 * e}px rgba(255,200,70,${0.9 * e}), 0 0 ${
     80 * e
-  }px rgba(255,140,20,${0.6 * e}), 0 6px 18px rgba(0,0,0,0.55)`;
+  }px rgba(255,140,20,${0.6 * e}), 0 0 24px rgba(40,14,0,0.9), 0 5px 14px rgba(0,0,0,0.75)`;
 
-// Or métallique : dégradé vertical + reflet oblique qui traverse le mot (reflet 0→1).
+// Jaune vif (choisi le 2026-11-29 : l'or puis le blanc se confondaient avec le sable) :
+// dégradé vertical + reflet oblique qui traverse le mot (reflet 0→1).
 const orMetal = (reflet: number): React.CSSProperties => ({
   backgroundImage:
     "linear-gradient(105deg, rgba(255,255,255,0) 42%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0) 58%), " +
-    "linear-gradient(180deg, #FFF6C2 30%, #FFD84A 46%, #F2A61C 62%, #D08A14 74%)",
+    "linear-gradient(180deg, #FFFFD6 25%, #FFF36B 60%, #FFE21A 92%)",
   backgroundSize: "300% 100%, 100% 100%",
   backgroundPosition: `${((1 - reflet) * 100).toFixed(2)}% 0, 0 0`,
   backgroundRepeat: "no-repeat",
@@ -768,6 +769,9 @@ const Texte: React.FC<Props & { efface: number }> = ({
   const total = w.reduce((a, b) => a + b, 0);
   const exacts = wordTimes.length === words.length;
   const n = words.length;
+  // Ponctuation française isolée ( : ; ! ? ») : collée au mot qui la précède par une
+  // espace insécable, pour ne jamais commencer une ligne par un signe.
+  const colle = (i: number) => i > 0 && i < words.length && /^[:;!?»]+( »)?$/.test(words[i]);
 
   const fs = tailleCitation(quote);
   // Source découpée en mots : les longues (jusqu'à 95 caractères) passent à la
@@ -791,16 +795,18 @@ const Texte: React.FC<Props & { efface: number }> = ({
     alignItems: "center",
     gap: 30,
   };
-  const styleFormule: React.CSSProperties = { fontFamily: "SalafAmiri", fontSize: 54, lineHeight: 1, paddingTop: 6 };
+  const styleFormule: React.CSSProperties = { fontFamily: "SalafAmiri", fontSize: 54, lineHeight: 1, paddingTop: 2 };
   const styleParole: React.CSSProperties = {
     position: "relative",
-    paddingTop: 150, // (pas une marge : elle fusionnerait avec le bloc et décalerait le nom)
+    paddingTop: 190, // (pas une marge : elle fusionnerait avec le bloc et décalerait le nom)
     marginLeft: 48,
     marginRight: 48,
     textAlign: "center",
-    fontFamily: "SalafSerif",
+    fontFamily: "SalafAmiri",
     fontSize: fs,
-    lineHeight: 1.32,
+    lineHeight: 1.36,
+    // lignes de longueur équilibrée (pas de mot orphelin sur la dernière ligne)
+    textWrap: "balance",
   };
 
   // ── Fin : le texte découpé en lettres, monté un peu avant que le vent se lève ──
@@ -814,7 +820,7 @@ const Texte: React.FC<Props & { efface: number }> = ({
     const h = delayRender("Mesure des lettres");
     let vivant = true;
     Promise.all([
-      document.fonts.load('60px "SalafSerif"', "Aa«»"),
+      document.fonts.load('60px "SalafAmiri"', "Aa«»"),
       document.fonts.load('50px "SalafAmiri"', HONORIFIC_SAHABI + HONORIFIC_OTHER + "عَنْهَا"),
     ])
       .catch(() => undefined)
@@ -841,22 +847,32 @@ const Texte: React.FC<Props & { efface: number }> = ({
   const enLettres = (
     <>
       <div style={ligneNom}>
-        <span style={{ fontFamily: "SalafSerif", fontSize: 60 }}>
+        <span style={{ fontFamily: "SalafAmiri", fontSize: 74 }}>
           {motsNom.map((m, j) => (
             <span key={j}>
-              <Lettres texte={m} graine={900 + j} contour={3.4} {...commun} />{" "}
+              <Lettres texte={m} graine={900 + j} contour={3} {...commun} />{" "}
             </span>
           ))}
         </span>
-        <Lettres texte={honorific} graine={990} contour={3.4} dir="rtl" style={styleFormule} {...commun} />
+        <Lettres texte={honorific} graine={990} contour={3} dir="rtl" style={styleFormule} {...commun} />
       </div>
       <div style={styleParole}>
-        {words.map((word, i) => (
-          <span key={i}>
-            <Lettres texte={word} graine={i} contour={3.4} {...commun} />{" "}
-          </span>
-        ))}
-        <div style={{ marginTop: 34, fontSize: 38 }}>
+        {words.map((word, i) =>
+          colle(i) ? null : (
+            <span key={i}>
+              <span style={{ whiteSpace: "nowrap" }}>
+                <Lettres texte={word} graine={i} contour={3} {...commun} />
+                {colle(i + 1) ? (
+                  <>
+                    {"\u00A0"}
+                    <Lettres texte={words[i + 1]} graine={i + 1} contour={3} {...commun} />
+                  </>
+                ) : null}
+              </span>{" "}
+            </span>
+          ),
+        )}
+        <div style={{ marginTop: 40, fontSize: 44 }}>
           {motsSource.map((m, k) => (
             <span key={k}>
               <Lettres texte={m} graine={2000 + k} contour={2.6} {...commun} />{" "}
@@ -867,14 +883,34 @@ const Texte: React.FC<Props & { efface: number }> = ({
     </>
   );
 
-  let acc = 0;
+  // Un mot de la parole, animé (naissance, éclat, reflet) selon l'instant où la voix le dit
+  const cumul = w.map((_, i) => w.slice(0, i).reduce((a, b) => a + b, 0));
+  const motAnime = (i: number) => {
+    const t0 = LEAD + (exacts ? wordTimes[i][0] : quoteStart + ((quoteEnd - quoteStart) * cumul[i]) / total);
+    const t1 =
+      LEAD + (exacts ? wordTimes[i][1] : quoteStart + ((quoteEnd - quoteStart) * (cumul[i] + w[i])) / total);
+    const r0 = dit + 0.15 + (0.5 * i) / n; // le reflet parcourt la phrase dans l'ordre de lecture
+    return (
+      <Mot
+        texte={words[i]}
+        graine={i}
+        sec={sec}
+        naissance={t0 + 0.08}
+        depart={JAMAIS}
+        eclat={eclatSur(sec, t0, t1)}
+        reflet={interpolate(sec, [r0, r0 + 0.5], [0, 1], CLAMP)}
+        contour={3}
+        parle={t0}
+      />
+    );
+  };
   let lettres = 0;
   // Nom + formule arabe + parole + source, mot par mot (naissance, éclat, reflet).
   const contenu = (
     <>
       {/* Nom + bénédiction arabe (avec harakāt) */}
       <div style={ligneNom}>
-        <span style={{ fontFamily: "SalafSerif", fontSize: 60 }}>
+        <span style={{ fontFamily: "SalafAmiri", fontSize: 74 }}>
           {motsNom.map((m, j) => {
             const debut = LEAD + nt[0] + ((nt[1] - nt[0]) * lettres) / name.length;
             lettres += m.length + 1;
@@ -890,7 +926,7 @@ const Texte: React.FC<Props & { efface: number }> = ({
                   depart={JAMAIS}
                   eclat={eNom * 0.75}
                   reflet={refletNom}
-                  contour={3.4}
+                  contour={3}
                 />{" "}
               </span>
             );
@@ -904,7 +940,7 @@ const Texte: React.FC<Props & { efface: number }> = ({
           depart={JAMAIS}
           eclat={eclatSur(sec, LEAD + ht[0], LEAD + ht[1])}
           reflet={interpolate(sec, [LEAD + ht[1] + 0.2, LEAD + ht[1] + 0.85], [0, 1], CLAMP)}
-          contour={3.4}
+          contour={3}
           parle={LEAD + ht[0]}
           dir="rtl"
           style={styleFormule}
@@ -913,29 +949,22 @@ const Texte: React.FC<Props & { efface: number }> = ({
 
       {/* Parole : chaque mot naît du sable quand la voix le prononce */}
       <div style={styleParole}>
-        {words.map((word, i) => {
-          const start = acc;
-          acc += w[i];
-          const t0 = LEAD + (exacts ? wordTimes[i][0] : quoteStart + ((quoteEnd - quoteStart) * start) / total);
-          const t1 = LEAD + (exacts ? wordTimes[i][1] : quoteStart + ((quoteEnd - quoteStart) * acc) / total);
-          const r0 = dit + 0.15 + (0.5 * i) / n; // le reflet parcourt la phrase dans l'ordre de lecture
-          return (
+        {words.map((_, i) =>
+          colle(i) ? null : (
             <span key={i}>
-              <Mot
-                texte={word}
-                graine={i}
-                sec={sec}
-                naissance={t0 + 0.08}
-                depart={JAMAIS}
-                eclat={eclatSur(sec, t0, t1)}
-                reflet={interpolate(sec, [r0, r0 + 0.5], [0, 1], CLAMP)}
-                contour={3.4}
-                parle={t0}
-              />{" "}
+              <span style={{ whiteSpace: "nowrap" }}>
+                {motAnime(i)}
+                {colle(i + 1) ? (
+                  <>
+                    {"\u00A0"}
+                    {motAnime(i + 1)}
+                  </>
+                ) : null}
+              </span>{" "}
             </span>
-          );
-        })}
-        <div style={{ marginTop: 34, fontSize: 38 }}>
+          ),
+        )}
+        <div style={{ marginTop: 40, fontSize: 44 }}>
           {motsSource.map((m, k) => (
             <span key={k}>
               <Mot
@@ -968,7 +997,7 @@ const Texte: React.FC<Props & { efface: number }> = ({
         ref={blocRef}
         style={{
           position: "absolute",
-          top: 250,
+          top: 300,
           left: 0,
           right: 0,
           // sans crénage ni ligatures : le mot entier et ses lettres détachées se superposent exactement
@@ -976,24 +1005,53 @@ const Texte: React.FC<Props & { efface: number }> = ({
           fontVariantLigatures: "none",
         }}
       >
-        {/* Accroche : libellé visible dès la 1re image, il s'efface quand le vent se lève */}
+        {/* Accroche : libellé entre deux filets, visible dès la 1re image ; il
+            s'efface quand le vent se lève */}
         <div
           style={{
             position: "absolute",
-            top: -78,
+            top: -74,
             width: "100%",
-            textAlign: "center",
-            fontFamily: "Poppins",
-            fontWeight: 700,
-            fontSize: 30,
-            letterSpacing: 6,
-            textTransform: "uppercase",
-            color: "#FFE2A0",
-            textShadow: outline(2.2, "0 3px 10px rgba(0,0,0,0.6)"),
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: 24,
             opacity: interpolate(sec, [efface - 0.3, efface + 0.3], [1, 0], CLAMP),
           }}
         >
-          Parole du Salaf
+          <div style={{ width: 110, height: 2, background: "linear-gradient(90deg, rgba(255,226,160,0), #FFE2A0)" }} />
+          <div
+            style={{
+              fontFamily: "Poppins",
+              fontWeight: 700,
+              fontSize: 25,
+              letterSpacing: 9,
+              paddingLeft: 9,
+              textTransform: "uppercase",
+              color: "#FFE2A0",
+              textShadow: "0 2px 10px rgba(0,0,0,0.75)",
+            }}
+          >
+            Parole du Salaf
+          </div>
+          <div style={{ width: 110, height: 2, background: "linear-gradient(270deg, rgba(255,226,160,0), #FFE2A0)" }} />
+        </div>
+        {/* Séparateur sous le nom : filet, losange, filet */}
+        <div
+          style={{
+            position: "absolute",
+            top: 122,
+            width: "100%",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: 18,
+            opacity: interpolate(sec, [efface - 0.3, efface + 0.3], [1, 0], CLAMP),
+          }}
+        >
+          <div style={{ width: 220, height: 2, background: "linear-gradient(90deg, rgba(255,226,160,0), #FFE2A0)" }} />
+          <div style={{ width: 14, height: 14, transform: "rotate(45deg)", border: "2px solid #FFE2A0" }} />
+          <div style={{ width: 220, height: 2, background: "linear-gradient(270deg, rgba(255,226,160,0), #FFE2A0)" }} />
         </div>
         {/* A. le texte mot par mot (tout le reel, jusqu'au coup de vent) */}
         <div style={{ position: "relative", opacity: envol ? 0 : 1 }}>{contenu}</div>
@@ -1044,29 +1102,33 @@ const Signature: React.FC<{ efface: number; fin: number }> = ({ efface, fin }) =
     <div
       style={{
         position: "absolute",
-        top: lerp(1560, 860, m),
+        top: lerp(1470, 745, m),
         width: "100%",
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        gap: 12,
+        gap: 20,
         opacity,
-        transform: `scale(${lerp(1, 1.95, m)})`,
+        transform: `scale(${lerp(1, 1.25, m)})`,
         filter: m > 0 ? `drop-shadow(0 0 ${22 * m}px rgba(255,190,70,${0.75 * m}))` : undefined,
       }}
     >
-      <Img src={staticFile("salaf/instagram_logo.png")} style={{ width: 34, height: 34 }} />
+      <div style={{ width: 46, height: 2, background: "#FFD98A" }} />
       <span
         style={{
           fontFamily: "Poppins",
           fontWeight: 700,
-          fontSize: 32,
-          color: "#FFD15C",
-          textShadow: outline(2.5, "0 0 0 transparent", "#833AB4"),
+          fontSize: 27,
+          letterSpacing: 5,
+          paddingLeft: 5,
+          textTransform: "uppercase",
+          color: "#FFD98A",
+          textShadow: "0 2px 10px rgba(0,0,0,0.8)",
         }}
       >
-        Un_Jour_Un_Salaf
+        Un Jour Un Salaf
       </span>
+      <div style={{ width: 46, height: 2, background: "#FFD98A" }} />
     </div>
   );
 };
@@ -1077,16 +1139,15 @@ const AppelPartage: React.FC<{ efface: number; fin: number }> = ({ efface, fin }
   const entree = douceur(interpolate(sec, [efface + 1.1, efface + 1.6], [0, 1], CLAMP));
   const sortie = interpolate(sec, [fin - 0.85, fin - 0.35], [0, 1], CLAMP); // même sortie que la signature
   const ligne: React.CSSProperties = {
-    fontFamily: "Poppins",
-    fontWeight: 700,
-    color: "#FFF3D6",
-    textShadow: outline(2.6, "0 4px 14px rgba(0,0,0,0.6)"),
+    fontFamily: "SalafAmiri",
+    color: "#FFF36B",
+    textShadow: outline(2.6, "0 0 24px rgba(40,14,0,0.9), 0 5px 14px rgba(0,0,0,0.75)"),
   };
   return (
     <div
       style={{
         position: "absolute",
-        top: 990,
+        top: 300, // au-dessus des personnages (le haut du chargement du chameau est vers y = 830)
         width: "100%",
         display: "flex",
         flexDirection: "column",
@@ -1095,14 +1156,27 @@ const AppelPartage: React.FC<{ efface: number; fin: number }> = ({ efface, fin }
         transform: `translateY(${lerp(30, 0, entree)}px)`,
       }}
     >
-      <svg width="78" height="78" viewBox="0 0 24 24" fill="none" stroke="#FFD15C"
-           strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"
-           style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.7))" }}>
-        <path d="M22 3 9.2 10.1" />
-        <path d="M22 3 15 21l-5.8-10.9L2 7.3Z" />
-      </svg>
-      <div style={{ ...ligne, fontSize: 56, marginTop: 22 }}>Envoie ce rappel</div>
-      <div style={{ ...ligne, fontSize: 42, marginTop: 6, color: "#FFE2A0" }}>à quelqu'un qui en a besoin</div>
+      <div
+        style={{
+          width: 170,
+          height: 170,
+          borderRadius: "50%",
+          border: "2px solid #FFD98A",
+          background: "rgba(26,10,0,0.35)",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          marginBottom: 44,
+        }}
+      >
+        <svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#FFD98A"
+             strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
+          <path d="M22 3 9.2 10.1" />
+          <path d="M22 3 15 21l-5.8-10.9L2 7.3Z" />
+        </svg>
+      </div>
+      <div style={{ ...ligne, fontSize: 84, lineHeight: 1.2 }}>Envoie ce rappel</div>
+      <div style={{ ...ligne, fontSize: 50, lineHeight: 1.4, opacity: 0.9 }}>à quelqu'un qui en a besoin</div>
     </div>
   );
 };
