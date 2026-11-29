@@ -233,7 +233,7 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
               fontFamily: "SalafAmiri, serif",
               fontSize: 76,
               lineHeight: 1.15,
-              color: c.trans,
+              color: c.accent,
               textShadow: ombreTexte,
               marginBottom: 54,
             }}
