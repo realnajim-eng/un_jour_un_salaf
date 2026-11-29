@@ -12,7 +12,6 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { useAudioData, visualizeAudio } from "@remotion/media-utils";
 import { Background } from "./Background";
 import {
   LIGHT_THEME,
@@ -31,8 +30,8 @@ import {
 //    aux bords fondus (profondeur de champ), le décor reste net en haut et en bas ;
 //  - tout le contenu tient dans la zone sûre d'Instagram (rien sous la légende
 //    ni sous les boutons, rien de coupé dans la vignette 3:4 de la grille) ;
-//  - une seule famille à empattements (Amiri, latin + arabe) pour le titre et la
-//    traduction, Poppins réservé aux petites capitales ;
+//  - écran épuré : titre du thème, verset entre deux rosaces, référence,
+//    traduction en grand — les crédits (récitateur, traducteur) sont dans la légende ;
 //  - taille du verset choisie selon sa longueur, puis ajustement automatique.
 
 // Zone sûre : Instagram recouvre le haut (≈ 250 px) et le bas (≈ 380 px).
@@ -44,18 +43,30 @@ const MARGE = 92;
 // Taille du texte selon la longueur du verset (caractères, harakāt comprises)
 const tailles = (n: number) =>
   n <= 90
-    ? { verset: 94, trad: 43 }
+    ? { verset: 94, trad: 56 }
     : n <= 170
-    ? { verset: 82, trad: 40 }
+    ? { verset: 82, trad: 50 }
     : n <= 270
-    ? { verset: 68, trad: 36 }
-    : { verset: 56, trad: 32 };
+    ? { verset: 66, trad: 43 }
+    : { verset: 54, trad: 36 };
 
-// Étoile à huit branches (deux carrés croisés) : ornement géométrique sobre
-const Etoile: React.FC<{ taille: number; couleur: string }> = ({ taille, couleur }) => (
-  <svg width={taille} height={taille} viewBox="0 0 24 24" fill="none" stroke={couleur} strokeWidth="1.3">
-    <rect x="5" y="5" width="14" height="14" />
-    <rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)" />
+// Rosace : étoile à huit branches (deux carrés croisés) autour d'un médaillon,
+// dessinée en SVG. Elle encadre le verset à la place des accolades ﴿ ﴾ :
+// c'est un ornement, pas un caractère — le texte coranique n'est pas touché.
+const Rosace: React.FC<{ couleur: string; fond: string }> = ({ couleur, fond }) => (
+  <svg
+    viewBox="0 0 48 48"
+    style={{ width: "0.78em", height: "0.78em", display: "inline-block", verticalAlign: "middle" }}
+  >
+    <g fill={fond} stroke={couleur} strokeWidth="2.4" strokeLinejoin="round">
+      <rect x="9" y="9" width="30" height="30" />
+      <rect x="9" y="9" width="30" height="30" transform="rotate(45 24 24)" />
+    </g>
+    <circle cx="24" cy="24" r="10.5" fill={fond} stroke={couleur} strokeWidth="2" />
+    <circle cx="24" cy="24" r="4.2" fill={couleur} />
+    {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+      <circle key={a} cx="24" cy="5.2" r="1.7" fill={couleur} transform={`rotate(${a} 24 24)`} />
+    ))}
   </svg>
 );
 
@@ -119,15 +130,14 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
     extrapolateRight: "clamp",
   });
 
-  // Petit égaliseur calé sur la voix du récitateur
-  const donneesAudio = useAudioData(staticFile(audio));
-  const spectre = donneesAudio
-    ? visualizeAudio({ fps, frame, audioData: donneesAudio, numberOfSamples: 16 })
-    : null;
-  const barres = [1, 2, 3, 4, 5].map((i) =>
-    spectre && frame < finRecitation ? Math.min(1, Math.sqrt(spectre[i]) * 2.2) : 0
-  );
-
+  // Découpage d'affichage du verset : premier mot, milieu, dernier mot
+  const iDebut = verse_ar.indexOf(" ");
+  const iFin = verse_ar.lastIndexOf(" ");
+  const unSeulMot = iDebut === -1 || iDebut === iFin;
+  const premier = unSeulMot ? "" : verse_ar.slice(0, iDebut);
+  const milieu = unSeulMot ? "" : verse_ar.slice(iDebut, iFin + 1);
+  const dernier = unSeulMot ? verse_ar : verse_ar.slice(iFin + 1);
+  const fondRosace = clair ? "rgba(255,255,255,0.6)" : "rgba(0,0,0,0.35)";
   const image = staticFile(STILL_IMAGE[theme]);
   const masque =
     "linear-gradient(180deg, transparent 6%, #000 20%, #000 80%, transparent 93%)";
@@ -145,7 +155,7 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
           height: "100%",
           objectFit: "cover",
           transform: `scale(${zoom})`,
-          filter: clair ? "none" : "brightness(1.05) saturate(1.08) contrast(1.05)",
+          filter: clair ? "none" : "brightness(1.06) saturate(1.3) contrast(1.06)",
         }}
       />
       {/* Même décor, flouté et assombri, masqué en fondu : la « bande » du texte */}
@@ -159,7 +169,7 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
           transform: `scale(${zoom * 1.04})`,
           filter: clair
             ? "blur(9px) brightness(1.04)"
-            : "blur(13px) brightness(0.66) saturate(1.12)",
+            : "blur(13px) brightness(0.7) saturate(1.4)",
           WebkitMaskImage: masque,
           maskImage: masque,
         }}
@@ -199,6 +209,7 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
           ref={blocRef}
           style={{
             width: 1080 - 2 * MARGE,
+            minHeight: HAUTEUR_UTILE,
             transform: `scale(${fit * interpolate(pose, [0, 1], [1.025, 1])})`,
             transformOrigin: "center center",
             display: "flex",
@@ -207,138 +218,126 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
             textAlign: "center",
           }}
         >
-          {/* Sur-titre entre deux filets */}
-          <div style={{ display: "flex", alignItems: "center", gap: 22, marginBottom: 18 }}>
-            <div style={{ width: 90 * trait, height: 2, background: c.accent }} />
+          {/* Thème, en haut de la zone sûre, entre deux filets dorés */}
+          <div style={{ display: "flex", alignItems: "center", gap: 28, width: "100%" }}>
             <div
               style={{
-                fontFamily: "Poppins, sans-serif",
-                fontWeight: 700,
-                fontSize: 23,
-                letterSpacing: 9,
-                textTransform: "uppercase",
-                color: c.accent,
-                textShadow: ombreTexte,
-                paddingLeft: 9,
+                flex: 1,
+                height: 2.5,
+                background: `linear-gradient(90deg, transparent, ${c.accent})`,
+                opacity: trait,
+              }}
+            />
+            <div
+              style={{
+                fontFamily: "SalafAmiri, serif",
+                fontSize: 80,
+                lineHeight: 1.15,
+                maxWidth: 680,
+                ...(clair
+                  ? { color: c.accent }
+                  : {
+                      // Or en dégradé (clair en haut, doré en bas)
+                      backgroundImage: `linear-gradient(180deg, #fff6d6 0%, ${c.accent} 62%)`,
+                      WebkitBackgroundClip: "text",
+                      backgroundClip: "text",
+                      color: "transparent",
+                      filter: "drop-shadow(0 3px 10px rgba(0,0,0,0.7))",
+                    }),
               }}
             >
-              Verset du jour
+              {THEME_TITRE[theme]}
             </div>
-            <div style={{ width: 90 * trait, height: 2, background: c.accent }} />
+            <div
+              style={{
+                flex: 1,
+                height: 2.5,
+                background: `linear-gradient(270deg, transparent, ${c.accent})`,
+                opacity: trait,
+              }}
+            />
           </div>
 
-          {/* Thème */}
+          {/* Verset + référence + traduction, centrés dans l'espace restant */}
           <div
             style={{
-              fontFamily: "SalafAmiri, serif",
-              fontSize: 76,
-              lineHeight: 1.15,
-              color: c.accent,
-              textShadow: ombreTexte,
-              marginBottom: 54,
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              alignItems: "center",
+              padding: "40px 0 10px",
             }}
           >
-            {THEME_TITRE[theme]}
-          </div>
-
-          {/* Verset */}
-          <div
-            dir="rtl"
-            style={{
-              fontFamily: "QuranAmiri, serif",
-              fontSize: t.verset,
-              lineHeight: 2.05,
-              color: c.arabic,
-              textShadow: ombreVerset,
-              marginBottom: 34,
-            }}
-          >
-            <span style={{ color: c.accent }}>{"﴿\u00A0"}</span>
-            {verse_ar}
-            <span style={{ color: c.accent }}>{"\u00A0﴾"}</span>
-          </div>
-
-          {/* Sourate + référence, entre deux filets et une étoile */}
-          <div style={{ display: "flex", alignItems: "center", gap: 20, marginBottom: 44 }}>
-            <div style={{ width: 70, height: 1.5, background: `${c.accent}99` }} />
-            <Etoile taille={36} couleur={c.accent} />
+            {/* Verset entre deux rosaces */}
             <div
               dir="rtl"
               style={{
-                fontFamily: "QuranKFGQPC, serif",
-                fontSize: 40,
-                color: c.accent,
-                textShadow: ombreTexte,
+                fontFamily: "QuranAmiri, serif",
+                fontSize: t.verset,
+                lineHeight: 2.05,
+                color: c.arabic,
+                textShadow: ombreVerset,
+                marginBottom: 30,
               }}
             >
-              {surah_ar}
+              {/* Chaque rosace est liée au premier / dernier mot (insécable) :
+                  elle ne se retrouve jamais seule sur une ligne. Le texte du
+                  verset est rendu tel quel, seulement découpé aux espaces. */}
+              <span style={{ whiteSpace: "nowrap" }}>
+                <Rosace couleur={c.accent} fond={fondRosace} />
+                {"\u00A0"}
+                {premier}
+              </span>
+              {milieu}
+              <span style={{ whiteSpace: "nowrap" }}>
+                {dernier}
+                {"\u00A0"}
+                <Rosace couleur={c.accent} fond={fondRosace} />
+              </span>
             </div>
+
+            {/* Sourate + référence */}
+            <div style={{ display: "flex", alignItems: "center", gap: 20, marginBottom: 46 }}>
+              <div style={{ width: 60, height: 2, background: `${c.accent}aa` }} />
+              <div
+                dir="rtl"
+                style={{
+                  fontFamily: "QuranKFGQPC, serif",
+                  fontSize: 42,
+                  color: c.accent,
+                  textShadow: ombreTexte,
+                }}
+              >
+                {surah_ar}
+              </div>
+              <div
+                style={{
+                  fontFamily: "Poppins, sans-serif",
+                  fontWeight: 700,
+                  fontSize: 28,
+                  letterSpacing: 2,
+                  color: c.accent,
+                  textShadow: ombreTexte,
+                }}
+              >
+                {ref}
+              </div>
+              <div style={{ width: 60, height: 2, background: `${c.accent}aa` }} />
+            </div>
+
+            {/* Traduction du sens (les crédits sont dans la légende du reel) */}
             <div
               style={{
-                fontFamily: "Poppins, sans-serif",
-                fontWeight: 700,
-                fontSize: 26,
-                letterSpacing: 2,
-                color: c.accent,
+                fontFamily: "SalafAmiri, serif",
+                fontSize: t.trad,
+                lineHeight: 1.45,
+                color: c.trans,
                 textShadow: ombreTexte,
               }}
             >
-              {ref}
+              {translation}
             </div>
-            <Etoile taille={36} couleur={c.accent} />
-            <div style={{ width: 70, height: 1.5, background: `${c.accent}99` }} />
-          </div>
-
-          {/* Traduction du sens */}
-          <div
-            style={{
-              fontFamily: "Poppins, sans-serif",
-              fontWeight: 700,
-              fontSize: 19,
-              letterSpacing: 6,
-              textTransform: "uppercase",
-              color: c.sub,
-              textShadow: ombreTexte,
-              marginBottom: 18,
-            }}
-          >
-            Traduction du sens
-          </div>
-          <div
-            style={{
-              fontFamily: "SalafAmiri, serif",
-              fontSize: t.trad,
-              lineHeight: 1.5,
-              color: c.trans,
-              textShadow: ombreTexte,
-              maxWidth: 840,
-            }}
-          >
-            {translation}
-          </div>
-
-          {/* Crédits + égaliseur */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 16,
-              marginTop: 50,
-              fontFamily: "SalafAmiri, serif",
-              fontSize: 25,
-              color: c.sub,
-              textShadow: ombreTexte,
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 4, height: 26 }}>
-              {barres.map((v, i) => (
-                <div
-                  key={i}
-                  style={{ width: 4, height: 5 + v * 21, borderRadius: 2, background: c.accent }}
-                />
-              ))}
-            </div>
-            <div>Récitation : Mishary al-ʿAfāsī · Traduction : Hamidullah</div>
           </div>
         </div>
       </div>
