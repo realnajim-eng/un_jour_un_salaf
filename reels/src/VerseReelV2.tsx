@@ -47,6 +47,9 @@ const CADRE_HAUT = 312;
 const CADRE_BAS = 1572;
 const BANDEAU_L = 800;
 const BANDEAU_H = 124;
+// Dézoom léger de tout le contenu (cadre, titre, verset, traduction, appel au
+// partage) : Instagram rogne les bords selon l'écran, le contenu respire mieux.
+const DEZOOM = 0.85;
 const CORPS_HAUT = CADRE_HAUT + BANDEAU_H / 2 + 26;
 const CORPS_H = CADRE_BAS - 44 - CORPS_HAUT;
 
@@ -121,7 +124,7 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
   // Mise en place : tout est lisible dès la 1re image, le bloc se pose doucement.
   const pose = spring({ frame, fps, config: { damping: 200 }, durationInFrames: 40 });
 
-  const zoom = interpolate(frame, [0, durationInFrames], [1.0, 1.14], {
+  const zoom = interpolate(frame, [0, durationInFrames], [1.0, 1.04], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -242,6 +245,8 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
         />
       )}
 
+      {/* Tout le contenu, légèrement dézoomé autour du centre du cadre */}
+      <AbsoluteFill style={{ transform: `scale(${DEZOOM})`, transformOrigin: "50% 49%" }}>
       {/* Halo doré derrière le verset */}
       {clair ? null : (
         <div
@@ -515,6 +520,7 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
           </div>
           <div style={{ width: 60, height: 1.5, background: c.accent }} />
         </div>
+      </AbsoluteFill>
       </AbsoluteFill>
     </AbsoluteFill>
   );

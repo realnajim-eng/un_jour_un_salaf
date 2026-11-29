@@ -1206,9 +1206,13 @@ export const SalafReel: React.FC<Props> = (props) => {
           <Lumiere />
           <Voile vitesse={150} derive={14} tuile={2200} opacity={0.2} blend="screen" />
           <Sable />
-          <Texte {...props} efface={efface} />
-          <Signature efface={efface} fin={fin} />
-          <AppelPartage efface={efface} fin={fin} />
+          {/* Textes légèrement dézoomés (Instagram rogne les bords selon l'écran) ;
+              le décor, lui, garde son cadrage plein écran. */}
+          <div style={{ position: "absolute", inset: 0, transform: "scale(0.85)", transformOrigin: "50% 36%" }}>
+            <Texte {...props} efface={efface} />
+            <Signature efface={efface} fin={fin} />
+            <AppelPartage efface={efface} fin={fin} />
+          </div>
           {/* tout ce qui suit passe DEVANT le texte */}
           <Voile vitesse={420} derive={30} tuile={2800} opacity={0.11} blend="screen" decal={700} />
           <SableDevant />
