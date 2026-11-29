@@ -33,8 +33,7 @@ import {
 //    ni sous les boutons, rien de coupé dans la vignette 3:4 de la grille) ;
 //  - une seule famille à empattements (Amiri, latin + arabe) pour le titre et la
 //    traduction, Poppins réservé aux petites capitales ;
-//  - taille du verset choisie selon sa longueur, puis ajustement automatique ;
-//  - fine barre de progression calée sur la récitation.
+//  - taille du verset choisie selon sa longueur, puis ajustement automatique.
 
 // Zone sûre : Instagram recouvre le haut (≈ 250 px) et le bas (≈ 380 px).
 const ZONE_HAUT = 250;
@@ -114,10 +113,6 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
     frame: frame - finRecitation - Math.round(0.2 * fps),
     fps,
     config: { damping: 200 },
-  });
-  const progression = interpolate(frame, [0, finRecitation], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
   });
   const sortie = interpolate(frame, [durationInFrames - fps, durationInFrames], [1, 0], {
     extrapolateLeft: "clamp",
@@ -346,29 +341,6 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
             <div>Récitation : Mishary al-ʿAfāsī · Traduction : Hamidullah</div>
           </div>
         </div>
-      </div>
-
-      {/* Barre de progression de la récitation, au bas de la zone sûre */}
-      <div
-        style={{
-          position: "absolute",
-          top: ZONE_BAS + 26,
-          left: MARGE + 150,
-          width: 1080 - 2 * (MARGE + 150),
-          height: 4,
-          borderRadius: 2,
-          background: `${c.accent}40`,
-          opacity: interpolate(cta, [0, 1], [1, 0]),
-        }}
-      >
-        <div
-          style={{
-            width: `${progression * 100}%`,
-            height: "100%",
-            borderRadius: 2,
-            background: c.accent,
-          }}
-        />
       </div>
 
       {/* Appel au partage — même typographie, sans encadré */}
