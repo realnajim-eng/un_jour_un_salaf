@@ -23,20 +23,31 @@ if os.path.exists(QUOTES_DB):
     def qkey(q):
         return q.get("quote_ar") or q.get("quote", "")
 
-    used = set(tracker.get("used_quotes", []))
-    available = [q for q in db if qkey(q) not in used]
+    # Republication manuelle (republier_salaf.yml) : FORCE_QUOTE = début du texte
+    # français d'une parole de la base. On reprend CETTE parole, sans toucher au
+    # tracker (elle y figure déjà).
+    force = os.environ.get("FORCE_QUOTE", "").strip()
+    if force:
+        trouvees = [q for q in db if q.get("quote", "").startswith(force)]
+        if len(trouvees) != 1:
+            raise SystemExit(f"❌ FORCE_QUOTE : {len(trouvees)} parole(s) commencent par "
+                             f"« {force} » — il en faut exactement une.")
+        quote_data = dict(trouvees[0])
+    else:
+        used = set(tracker.get("used_quotes", []))
+        available = [q for q in db if qkey(q) not in used]
 
-    if not available:
-        # Tout a été utilisé — recommencer depuis le début
-        available = db
-        tracker["used_quotes"] = []
+        if not available:
+            # Tout a été utilisé — recommencer depuis le début
+            available = db
+            tracker["used_quotes"] = []
 
-    quote_data = random.choice(available)
+        quote_data = random.choice(available)
 
-    # Marquer comme utilisé
-    tracker.setdefault("used_quotes", []).append(qkey(quote_data))
-    with open(TRACKER, "w", encoding="utf-8") as f:
-        json.dump(tracker, f, ensure_ascii=False, indent=2)
+        # Marquer comme utilisé
+        tracker.setdefault("used_quotes", []).append(qkey(quote_data))
+        with open(TRACKER, "w", encoding="utf-8") as f:
+            json.dump(tracker, f, ensure_ascii=False, indent=2)
 
     print(f"✅ Citation chargée depuis quotes_salaf.json (dorar.net)")
     print(f"   Nom        : {quote_data['name']}")
