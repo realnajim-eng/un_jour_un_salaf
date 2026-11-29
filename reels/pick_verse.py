@@ -56,6 +56,21 @@ def main():
               if v["theme"] in IMAGE_THEMES]
     queue = interleaved(verses)
 
+    # Republication manuelle (republier_verset.yml) : FORCE_REF désigne un verset
+    # précis du réservoir par sa référence exacte (« Al-Baqara 2:153 »). Le
+    # tracker n'est pas touché : ce verset y figure déjà.
+    force = os.environ.get("FORCE_REF", "").strip()
+    if force:
+        trouves = [v for v in queue if v["ref"] == force]
+        if len(trouves) != 1:
+            raise SystemExit(f"FORCE_REF « {force} » : {len(trouves)} verset(s) trouvé(s), 1 attendu.")
+        chosen = trouves[0]
+        props = {k: chosen[k] for k in PROP_FIELDS}
+        json.dump(props, open(RENDER_PROPS, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+        json.dump(chosen, open(CURRENT, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+        print(f"Verset republié : {chosen['theme']} — {chosen['ref']}")
+        return
+
     posted = []
     if os.path.exists(TRACKER):
         posted = json.load(open(TRACKER, encoding="utf-8")).get("posted", [])
