@@ -211,8 +211,8 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
           objectFit: "cover",
           transform: `scale(${zoom * 1.04})`,
           filter: clair
-            ? "blur(9px) brightness(1.04)"
-            : "blur(13px) brightness(0.7) saturate(1.4)",
+            ? "blur(4px) brightness(1.04)"
+            : "blur(6px) brightness(0.7) saturate(1.4)",
           WebkitMaskImage: masque,
           maskImage: masque,
         }}
