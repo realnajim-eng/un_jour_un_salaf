@@ -6,17 +6,12 @@ GitHub Actions. Langue de travail : **français**.
 
 ## Deux pipelines
 
-### 1. Posts Salaf (racine du dépôt) — REEL depuis le 2026-11-29, image en repli
-Citation authentifiée (dorar.net) → reel (voix Mustafa d'ElevenLabs, mots qui
-naissent du sable, `reels/src/SalafReel.tsx`) → publication Instagram.
-Si une étape du reel échoue (secret `ELEVENLABS_KEY` absent, npm, rendu,
-Instagram), `daily_post.yml` publie l'IMAGE à la place (`post_salaf.py`).
-`post_salaf_reel.py` écrit `salaf_publie.ok` dès la publication confirmée :
-l'image de repli ne part jamais en double. Essai à blanc :
-`python3 post_salaf_reel.py --dry-run`. Aperçu local d'une parole :
-`cd reels && python3 build_salaf_reel.py <n°>` puis
-`node_modules/.bin/remotion render Salaf out/salaf.mp4 --props=salaf_props.json --jpeg-quality=95`
-(consomme des crédits ElevenLabs, ~150-400 caractères par parole).
+### 1. Posts Salaf (racine du dépôt) — IMAGE (retour à l'image le 2026-12-01)
+Citation authentifiée (dorar.net) → image (`generate_image.py`) → publication
+Instagram (`post_salaf.py`). Le reel Salaf (voix ElevenLabs, `SalafReel.tsx`,
+`post_salaf_reel.py`, `build_salaf_reel.py`), en place dans `daily_post.yml` du 29/11 au 01/12/2026,
+en a été retiré à la demande de Najim (format non retenu) ;
+le code reste dans le dépôt et `republier_salaf.yml` (manuel) publie encore en reel.
 
 | Fichier | Rôle |
 |---|---|
@@ -61,7 +56,7 @@ npx remotion studio                    # aperçu interactif
 
 ## Automatisation — ACTIVE depuis 2026-07-05
 Deux publications indépendantes **chaque jour** (pas d'alternance) :
-- `daily_post.yml` : parole de Salaf à **17h17 Paris** (cron cible `17 15 * * *` UTC), en reel (image en repli).
+- `daily_post.yml` : parole de Salaf à **17h17 Paris** (cron cible `17 15 * * *` UTC), en image.
 - `daily_reel.yml` : reel verset à **19h19 Paris** (cron cible `19 17 * * *` UTC).
 
 Horaires volontairement décalés hors pile-heure (`:17`/`:19` plutôt que `:00`)
@@ -89,7 +84,7 @@ remplacé et **entièrement désactivé** depuis le 2026-07-08 (`gh workflow dis
 manuellement. Pour le réactiver un jour : `gh workflow enable daily_alternate.yml`
 (mais ne jamais réactiver son schedule → double post). Secrets requis : `INSTAGRAM_ACCESS_TOKEN`,
 `INSTAGRAM_USER_ID`, `INSTAGRAM_CLIENT_SECRET` (+ `GH_PAT` optionnel,
-`ELEVENLABS_KEY` pour la voix du reel Salaf — ajouté le 2026-11-29).
+`ELEVENLABS_KEY` pour la voix du reel Salaf — ajouté le 2026-11-29, plus utilisé par `daily_post.yml` depuis le 2026-12-01).
 
 ### Fiabilisation — horloge externe au planificateur GitHub (depuis 2026-07-08)
 Le planificateur `schedule` de GitHub est best-effort et peut sauter TOUS les
