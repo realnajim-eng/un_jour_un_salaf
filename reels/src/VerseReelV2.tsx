@@ -121,6 +121,9 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
   const ombreVerset = clair
     ? "0 1px 2px rgba(255,255,255,0.6)"
     : "0 4px 28px rgba(0,0,0,0.75), 0 1px 3px rgba(0,0,0,0.7)";
+  // Écritures un peu plus lumineuses sur les thèmes sombres (verset, titre,
+  // référence, traduction, appel au partage)
+  const eclat = clair ? undefined : "brightness(1.18)";
   const ombreTexte = clair ? "none" : "0 2px 16px rgba(0,0,0,0.65), 0 1px 2px rgba(0,0,0,0.5)";
 
   // Mise en place : tout est lisible dès la 1re image, le bloc se pose doucement.
@@ -311,7 +314,9 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
             fontFamily: "SalafAmiri, serif",
             fontSize: tailleTitre(titre.length),
             whiteSpace: "nowrap",
-            paddingBottom: 6,
+            // Amiri place le texte latin trop haut : on le redescend au centre du cartouche
+            paddingTop: 15,
+            filter: eclat,
             ...(clair
               ? { color: c.accent }
               : {
@@ -347,6 +352,7 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
             width: 1080 - 2 * MARGE,
             transform: `scale(${fit * interpolate(pose, [0, 1], [1.025, 1])})`,
             transformOrigin: "center center",
+            filter: eclat,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
@@ -362,7 +368,7 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
               lineHeight: 2.05,
               color: c.arabic,
               textShadow: ombreVerset,
-              marginBottom: 34,
+              marginBottom: 60,
             }}
           >
             {/* Chaque rosace est liée au premier / dernier mot (insécable) :
@@ -382,7 +388,7 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
           </div>
 
           {/* Sourate + référence, dans une pastille dorée entre deux filets */}
-          <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 48, width: "100%" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 62, width: "100%" }}>
             <div style={{ flex: 1, height: 2, background: `linear-gradient(90deg, transparent, ${c.accent})` }} />
             <div
               style={{
@@ -431,6 +437,7 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
           justifyContent: "center",
           alignItems: "center",
           opacity: cta,
+          filter: eclat,
           transform: `translateY(${interpolate(cta, [0, 1], [30, 0])}px)`,
           textAlign: "center",
         }}
