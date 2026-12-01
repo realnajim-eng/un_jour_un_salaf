@@ -11,7 +11,7 @@ Citation authentifiée (dorar.net) → image (`generate_image.py`) → publicati
 Instagram (`post_salaf.py`). Le reel Salaf (voix ElevenLabs, `SalafReel.tsx`,
 `post_salaf_reel.py`, `build_salaf_reel.py`), en place dans `daily_post.yml` du 29/11 au 01/12/2026,
 en a été retiré à la demande de Najim (format non retenu) ;
-le code reste dans le dépôt et `republier_salaf.yml` (manuel) publie encore en reel.
+le code reste dans le dépôt ; `republier_salaf.yml` (manuel) publie aussi en image.
 
 | Fichier | Rôle |
 |---|---|
