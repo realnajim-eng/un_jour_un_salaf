@@ -47,6 +47,8 @@ const CADRE_HAUT = 312;
 const CADRE_BAS = 1572;
 const BANDEAU_L = 800;
 const BANDEAU_H = 124;
+// Centre vertical du cartouche du titre, détaché au-dessus du corps
+const TITRE_Y = 190;
 // Dézoom léger de tout le contenu (cadre, titre, verset, traduction, appel au
 // partage) : Instagram rogne les bords selon l'écran, le contenu respire mieux.
 const DEZOOM = 0.85;
@@ -169,7 +171,6 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
   const milieu = unSeulMot ? "" : verse_ar.slice(iDebut, iFin + 1);
   const dernier = unSeulMot ? verse_ar : verse_ar.slice(iFin + 1);
   const fondRosace = clair ? "rgba(255,255,255,0.6)" : "rgba(0,0,0,0.35)";
-  const fondOrnement = clair ? "rgba(255,255,255,0.92)" : "rgba(9,11,17,0.9)";
   const titre = THEME_TITRE[theme];
   const temps = frame / fps;
   // Reflet qui traverse le cartouche toutes les 5 secondes
@@ -178,8 +179,6 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
     extrapolateRight: "clamp",
   });
   const fonduContenu = interpolate(cta, [0, 1], [1, 0]);
-  const xG = CADRE_X;
-  const xD = 1080 - CADRE_X;
   const bG = (1080 - BANDEAU_L) / 2;
   const bD = bG + BANDEAU_L;
   const image = staticFile(STILL_IMAGE[theme]);
@@ -262,51 +261,12 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
         />
       )}
 
-      {/* Cadre : double filet doré, ouvert en haut pour le cartouche */}
-      <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0 }}>
-        <path
-          d={`M${bG + 30},${CADRE_HAUT} H${xG} V${CADRE_BAS} H${xD} V${CADRE_HAUT} H${bD - 30}`}
-          fill="none"
-          stroke={c.accent}
-          strokeWidth="3"
-        />
-        <path
-          d={`M${bG + 30},${CADRE_HAUT + 14} H${xG + 14} V${CADRE_BAS - 14} H${xD - 14} V${CADRE_HAUT + 14} H${bD - 30}`}
-          fill="none"
-          stroke={c.accent}
-          strokeOpacity="0.55"
-          strokeWidth="1.2"
-        />
-      </svg>
-      {/* Rosaces aux quatre angles, en rotation très lente */}
-      {[
-        [xG, CADRE_HAUT],
-        [xD, CADRE_HAUT],
-        [xG, CADRE_BAS],
-        [xD, CADRE_BAS],
-      ].map(([x, y], i) => (
-        <div
-          key={i}
-          style={{
-            position: "absolute",
-            left: x - 39,
-            top: y - 39,
-            width: 78,
-            height: 78,
-            transform: `rotate(${temps * (i % 2 ? -5 : 5)}deg)`,
-            lineHeight: 0,
-          }}
-        >
-          <Rosace couleur={c.accent} fond={fondOrnement} taille={78} />
-        </div>
-      ))}
-
       {/* Cartouche du titre, à cheval sur le bord haut du cadre */}
       <div
         style={{
           position: "absolute",
           left: bG,
-          top: CADRE_HAUT - BANDEAU_H / 2,
+          top: TITRE_Y - BANDEAU_H / 2,
           width: BANDEAU_L,
           height: BANDEAU_H,
           // Le titre reste affiché pendant l'appel au partage (seul le corps s'efface)
@@ -435,9 +395,6 @@ export const VerseReelV2: React.FC<z.infer<typeof verseSchema>> = ({
                 background: clair ? "rgba(255,255,255,0.7)" : "rgba(9,11,17,0.55)",
               }}
             >
-              <div dir="rtl" style={{ fontFamily: "QuranKFGQPC, serif", fontSize: 42, color: c.accent }}>
-                {surah_ar}
-              </div>
               <div
                 style={{
                   fontFamily: "Poppins, sans-serif",
