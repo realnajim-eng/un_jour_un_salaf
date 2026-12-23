@@ -66,6 +66,7 @@ IG_GRADIENT = [IG_PURPLE, IG_PINK, IG_ORANGE]
 
 FONT_NAME_SIZE      = 50
 FONT_QUOTE_SIZE     = 50
+FONT_QUOTE_MIN      = 30   # plancher : une parole longue est réduite, jamais coupée
 FONT_SOURCE_SIZE    = 31
 FONT_HONORIFIC_SIZE = 43   # bénédiction arabe sur la ligne du nom
 
@@ -279,7 +280,6 @@ def generate(name: str, quote: str, source: str, output_path: str = OUTPUT_PATH,
     draw = ImageDraw.Draw(overlay)
 
     font_name   = load_font(FONT_NAME_SIZE * S)
-    font_quote  = load_font(FONT_QUOTE_SIZE * S)
     font_source = load_font(FONT_SOURCE_SIZE * S)
 
     cx     = RC // 2
@@ -292,9 +292,17 @@ def generate(name: str, quote: str, source: str, output_path: str = OUTPUT_PATH,
     quote_words = quote.split()
     quote_words[0]  = "« " + quote_words[0]
     quote_words[-1] = quote_words[-1] + " »"
-    quote_lines = wrap_text_balanced(font_quote, max_w, draw, quote_words)
-    line_h      = (FONT_QUOTE_SIZE + 14) * S
-    quote_h     = len(quote_lines) * line_h
+    # Taille normale, réduite seulement si la parole descendait sur la source
+    # (parole de 524 caractères, 23 décembre 2026) : les autres ne changent pas.
+    taille = FONT_QUOTE_SIZE
+    while True:
+        font_quote  = load_font(taille * S)
+        quote_lines = wrap_text_balanced(font_quote, max_w, draw, quote_words)
+        line_h      = (taille + 14) * S
+        bas = (65 + FONT_NAME_SIZE // 2 + 3 + 82 + 45) * S + len(quote_lines) * line_h
+        if bas <= RC - 105 * S or taille <= FONT_QUOTE_MIN:
+            break
+        taille -= 2
 
     # Nom + bénédiction arabe sur LA MÊME LIGNE, centrés comme un groupe
     y_name = 65 * S
@@ -317,12 +325,12 @@ def generate(name: str, quote: str, source: str, output_path: str = OUTPUT_PATH,
     sep_y = y_name + FONT_NAME_SIZE * S // 2 + 3 * S
 
     # Citation — placée HAUT, juste sous le titre (et non plus centrée verticalement)
-    font_quote_ar = load_arabic_font(FONT_QUOTE_SIZE * S)
+    font_quote_ar = load_arabic_font(taille * S)
     quote_total_h = len(quote_lines) * line_h
     zone_top    = sep_y + 82 * S                          # sous le titre (descendu très légèrement)
     y_q = zone_top
     for i, line in enumerate(quote_lines):
-        draw_quote_line(draw, cx, y_q + i * line_h + FONT_QUOTE_SIZE * S // 2, line,
+        draw_quote_line(draw, cx, y_q + i * line_h + taille * S // 2, line,
                         font_quote, font_quote_ar)
 
     # Source — placée en bas, mais TOUJOURS sous la citation (descend si elle est longue)
