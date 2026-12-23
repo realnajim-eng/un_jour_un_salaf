@@ -2,6 +2,7 @@ import textwrap
 import arabic_reshaper
 from bidi.algorithm import get_display
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
+from build_caption import FEMMES
 
 BACKGROUND_PATH = "images/background.jpg"
 OUTPUT_PATH = "output.jpg"
@@ -22,6 +23,7 @@ ACCOUNT_FONT_PATHS = [
 
 # Formule de bénédiction selon la génération
 HONORIFIC_SAHABI = "رَضِيَ اللَّهُ عَنْهُ"   # Compagnon
+HONORIFIC_SAHABIYYA = "رَضِيَ اللَّهُ عَنْهَا"   # Compagnonne
 HONORIFIC_OTHER  = "رَحِمَهُ اللَّهُ"        # Tābiʿī / Atbāʿ et au-delà
 
 CANVAS_SIZE = 1080
@@ -119,9 +121,11 @@ def shape_arabic(text):
     return get_display(arabic_reshaper.reshape(text))
 
 
-def honorific_for(generation):
-    """Bénédiction à afficher selon la génération du Salaf."""
-    return HONORIFIC_SAHABI if generation == "sahabi" else HONORIFIC_OTHER
+def honorific_for(generation, name=""):
+    """Bénédiction à afficher selon la génération du Salaf (au féminin pour une Compagnonne)."""
+    if generation != "sahabi":
+        return HONORIFIC_OTHER
+    return HONORIFIC_SAHABIYYA if name in FEMMES else HONORIFIC_SAHABI
 
 
 def book_from_source(source):
@@ -307,7 +311,7 @@ def generate(name: str, quote: str, source: str, output_path: str = OUTPUT_PATH,
     # Nom + bénédiction arabe sur LA MÊME LIGNE, centrés comme un groupe
     y_name = 65 * S
     font_hon = load_arabic_font(FONT_HONORIFIC_SIZE * S)
-    hon_text = shape_arabic(honorific_for(generation))
+    hon_text = shape_arabic(honorific_for(generation, name))
     name_w  = draw.textlength(name, font=font_name)
     hon_w   = draw.textlength(hon_text, font=font_hon)
     gap     = 16 * S

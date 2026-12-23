@@ -92,9 +92,16 @@ THEME = {
 }
 
 
-def _honorific(generation):
-    # Compagnon -> radiallahu anhu ; Tabiʿi / Atbaʿ -> rahimahullah.
-    return "(radiallahu anhu)" if generation == "sahabi" else "(rahimahullah)"
+# Compagnonnes du réservoir : la formule se met au féminin (légende et image).
+# À compléter si une autre entre dans quotes_salaf.json.
+FEMMES = {"Aisha"}
+
+
+def _honorific(generation, name=""):
+    # Compagnon -> radiallahu anhu (anha au féminin) ; Tabiʿi / Atbaʿ -> rahimahullah.
+    if generation != "sahabi":
+        return "(rahimahullah)"
+    return "(radiallahu anha)" if name in FEMMES else "(radiallahu anhu)"
 
 
 def clean_source(source):
@@ -126,7 +133,7 @@ def build_caption(q):
     quote = q.get("quote", "").strip()
     name = q.get("name", "").strip()
     source = clean_source(q.get("source", ""))
-    honor = _honorific(q.get("generation", ""))
+    honor = _honorific(q.get("generation", ""), name)
     tags = " ".join(_hashtags(q.get("theme", "")))
 
     body = f"« {quote} »\n\n— {name} {honor}"
